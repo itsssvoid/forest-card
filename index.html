@@ -83,53 +83,102 @@
 <script type="application/json" id="lake-field"></script>
 
 <script type="application/json" id="render-budget"></script>
-<script>document.getElementById("scan-phone").textContent="Guzhivi";const forestRelease={"parts":[{"name":"wood-78a087dd1921.gz","start":0,"size":2097152,"packed":1711793},{"name":"wood-ff3c1ffd3a87.gz","start":2097152,"size":2097152,"packed":1831214},{"name":"wood-30e26cf065c7.gz","start":4194304,"size":2097152,"packed":1792878},{"name":"wood-5696ca157750.gz","start":6291456,"size":2097152,"packed":1700736},{"name":"wood-e30d2475f57e.gz","start":8388608,"size":2097152,"packed":2097695},{"name":"wood-abae9a52879f.gz","start":10485760,"size":2097152,"packed":2044045},{"name":"wood-f2681d8be48d.gz","start":12582912,"size":2097152,"packed":2097792},{"name":"wood-6b70cd51d982.gz","start":14680064,"size":2097152,"packed":1757518},{"name":"wood-359858e669bc.gz","start":16777216,"size":2097152,"packed":2010365},{"name":"wood-e2909d31b29c.gz","start":18874368,"size":2097152,"packed":1537405},{"name":"wood-9b846afb172f.gz","start":20971520,"size":2097152,"packed":1985378},{"name":"wood-df07e5df8dde.gz","start":23068672,"size":2097152,"packed":1444322},{"name":"wood-16907f71e1ed.gz","start":25165824,"size":2097152,"packed":1006056},{"name":"wood-5f7a97af5112.gz","start":27262976,"size":2097152,"packed":1700066},{"name":"wood-8542911eb09b.gz","start":29360128,"size":2097152,"packed":2090055},{"name":"wood-61fe12446d0e.gz","start":31457280,"size":2097152,"packed":1790685},{"name":"wood-a698bff33ce9.gz","start":33554432,"size":2097152,"packed":2011011},{"name":"wood-d199b96a06cd.gz","start":35651584,"size":2097152,"packed":1891097},{"name":"wood-8f09d2e79f36.gz","start":37748736,"size":2097152,"packed":1308900},{"name":"wood-69cae583822b.gz","start":39845888,"size":2097152,"packed":2043738},{"name":"wood-7a90e2ed7500.gz","start":41943040,"size":2097152,"packed":2002124},{"name":"wood-e18541cdb7f4.gz","start":44040192,"size":2097152,"packed":1909411},{"name":"wood-c55311a905cd.gz","start":46137344,"size":2097152,"packed":1293231},{"name":"wood-75313eb50186.gz","start":48234496,"size":2097152,"packed":1301665},{"name":"wood-af75c18cc738.gz","start":50331648,"size":1181368,"packed":420151}],"size":51513016,"fieldFile":"planting-93c5382f6a9c.gz","engineFile":"forest-13ee49f08bb4.js","inflateFile":"inflate-209a4412eb48.mjs"};
+<script>document.getElementById("scan-phone").textContent="Guzhivi";const forestRelease={"parts":[{"name":"wood-78a087dd1921.gz","start":0,"size":2097152,"packed":1711793},{"name":"wood-ff3c1ffd3a87.gz","start":2097152,"size":2097152,"packed":1831214},{"name":"wood-30e26cf065c7.gz","start":4194304,"size":2097152,"packed":1792878},{"name":"wood-5696ca157750.gz","start":6291456,"size":2097152,"packed":1700736},{"name":"wood-e30d2475f57e.gz","start":8388608,"size":2097152,"packed":2097695},{"name":"wood-abae9a52879f.gz","start":10485760,"size":2097152,"packed":2044045},{"name":"wood-f2681d8be48d.gz","start":12582912,"size":2097152,"packed":2097792},{"name":"wood-6b70cd51d982.gz","start":14680064,"size":2097152,"packed":1757518},{"name":"wood-359858e669bc.gz","start":16777216,"size":2097152,"packed":2010365},{"name":"wood-e2909d31b29c.gz","start":18874368,"size":2097152,"packed":1537405},{"name":"wood-9b846afb172f.gz","start":20971520,"size":2097152,"packed":1985378},{"name":"wood-df07e5df8dde.gz","start":23068672,"size":2097152,"packed":1444322},{"name":"wood-16907f71e1ed.gz","start":25165824,"size":2097152,"packed":1006056},{"name":"wood-5f7a97af5112.gz","start":27262976,"size":2097152,"packed":1700066},{"name":"wood-8542911eb09b.gz","start":29360128,"size":2097152,"packed":2090055},{"name":"wood-61fe12446d0e.gz","start":31457280,"size":2097152,"packed":1790685},{"name":"wood-a698bff33ce9.gz","start":33554432,"size":2097152,"packed":2011011},{"name":"wood-d199b96a06cd.gz","start":35651584,"size":2097152,"packed":1891097},{"name":"wood-8f09d2e79f36.gz","start":37748736,"size":2097152,"packed":1308900},{"name":"wood-69cae583822b.gz","start":39845888,"size":2097152,"packed":2043738},{"name":"wood-7a90e2ed7500.gz","start":41943040,"size":2097152,"packed":2002124},{"name":"wood-e18541cdb7f4.gz","start":44040192,"size":2097152,"packed":1909411},{"name":"wood-c55311a905cd.gz","start":46137344,"size":2097152,"packed":1293231},{"name":"wood-75313eb50186.gz","start":48234496,"size":2097152,"packed":1301665},{"name":"wood-af75c18cc738.gz","start":50331648,"size":1181368,"packed":420151}],"size":51513016,"fieldFile":"planting-93c5382f6a9c.gz","engineFile":"forest-2b239c643a4b.js","inflateFile":"inflate-209a4412eb48.mjs","front":"front-10d710887b89.jpg","back":"rear-e42b130f0861.jpg"};
 const statusLine=document.getElementById('status');
 const cover=document.getElementById('forest-cover');
 const contactButton=document.getElementById('scan-contact');
 const dialog=document.getElementById('scan-dialog');
+const front=document.getElementById('front'), back=document.getElementById('back');
+let face='front', interactive=false, failed=false;
+function setFlatFace(next){
+  face=next;
+  cover.src=forestRelease[face];
+  cover.alt=face==='front'?'顾知微的森林名片正面':'森林名片背面，花朵拼成微信号 Guzhivi';
+}
+for(const button of [front,back]){
+  button.disabled=false;
+  button.addEventListener('click',event=>{
+    if(interactive)return;
+    event.stopImmediatePropagation();
+    setFlatFace(button.id);
+  },true);
+}
 contactButton.addEventListener('click',()=>dialog.showModal());
 dialog.addEventListener('close',()=>contactButton.focus());
 cover.decode().then(()=>performance.mark('forest-cover-ready')).catch(()=>{});
 window.addEventListener('forest-frame',()=>{
+  if(failed)return;
+  interactive=true;
   performance.mark('forest-interactive');
-  cover.remove();
+  cover.hidden=true;
+  if(face==='back')back.click();
 },{once:true});
-function showFailure(){
-  statusLine.textContent='森林暂未载入，';
+function showFailure(message){
+  if(failed)return;
+  if(interactive && statusLine.dataset.face==='back')face='back';
+  failed=true;
+  interactive=false;
+  setFlatFace(face);
+  cover.hidden=false;
+  document.getElementById('stage').hidden=true;
+  for(const el of document.querySelectorAll('nav button, #palettes button')){
+    el.disabled=![front,back,contactButton].includes(el);
+  }
+  statusLine.hidden=true;
+  const notice=document.createElement('div');
+  notice.setAttribute('role','status');
+  notice.style.cssText='position:absolute;bottom:8px;left:5%;width:90%;text-align:center;font-size:13px;color:#455140';
+  notice.textContent=message+' · ';
   const retry=document.createElement('a');
   retry.id='retry';
   retry.href=location.href;
   retry.textContent='点此重试';
-  statusLine.append(retry);
+  notice.append(retry);
+  document.body.append(notice);
 }
-window.addEventListener('forest-error',showFailure,{once:true});
+const renderFailed=()=>showFailure('3D 绘制中断，已切换到图像名片');
+window.addEventListener('forest-error',renderFailed,{once:true});
 window.addEventListener('error',event=>{
-  if(event.filename?.endsWith('/'+forestRelease.engineFile) && cover.isConnected)showFailure();
+  if(event.filename?.endsWith('/'+forestRelease.engineFile))renderFailed();
 });
 async function unpack(name){
   for(let attempt=0;;attempt++){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),60000);
     try{
-      const res=await fetch(name);
+      const res=await fetch(name,{signal:controller.signal});
       if(!res.ok)throw Error('HTTP '+res.status);
+      const bytes=new Uint8Array(await res.arrayBuffer());
+      // Some hosts serve .gz with Content-Encoding: gzip and the browser
+      // has already decompressed the response.
+      if(bytes[0]!==31 || bytes[1]!==139)return bytes;
       if(typeof DecompressionStream==='function'){
-        const stream=res.body.pipeThrough(new DecompressionStream('gzip'));
+        const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         return new Uint8Array(await new Response(stream).arrayBuffer());
       }
       const {gunzipSync}=await import('./'+forestRelease.inflateFile);
-      return gunzipSync(new Uint8Array(await res.arrayBuffer()));
+      return gunzipSync(bytes);
     }catch(error){
       if(attempt===1)throw error;
-    }
+    }finally{clearTimeout(timeout)}
   }
 }
 async function startForest(){
   const config=forestRelease;
+  const canvas=document.createElement('canvas');
+  let context;
+  try{context=canvas.getContext('webgl2',{alpha:true,antialias:true})}catch{}
+  if(!context){
+    showFailure('当前浏览器无法开启 3D，可查看正反面和微信名片');
+    return;
+  }
+  window.forestContext=context;
+  canvas.addEventListener('webglcontextlost',renderFailed,{once:true});
   const model=new Uint8Array(config.size);
   const total=config.parts.reduce((sum,part)=>sum+part.packed,0);
   let cursor=0,received=0;
   async function worker(){
-    while(cursor<config.parts.length){
+    while(!failed && cursor<config.parts.length){
       const part=config.parts[cursor++];
       const bytes=await unpack(part.name);
       if(bytes.length!==part.size)throw Error('Incomplete scene file');
@@ -147,12 +196,13 @@ async function startForest(){
   preload.rel='preload';preload.as='script';preload.href=config.engineFile;
   document.head.append(preload);
   await Promise.all([fields,...Array.from({length:4},worker)]);
+  if(failed)return;
   window.forestModel=model.buffer;
   statusLine.textContent='正在绘制森林…';
   const engine=document.createElement('script');
   engine.src=config.engineFile;
-  engine.onerror=showFailure;
+  engine.onerror=()=>showFailure('互动程序下载中断，可继续查看图像名片');
   document.body.append(engine);
 }
-startForest().catch(error=>{console.error(error);showFailure()});
+startForest().catch(error=>{console.error(error);showFailure('森林资源载入失败，可继续查看图像名片')});
 </script></body></html>
