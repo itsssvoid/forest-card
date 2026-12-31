@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>顾知微 · 森林流光 · 35万草</title>
-<link rel="preload" as="image" fetchpriority="high" href="front-10d710887b89.jpg"><style>
+<link rel="preload" as="image" fetchpriority="high" href="front-287b818f65c2.jpg"><style>
   *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f0dce6;font-family:"Microsoft YaHei","Segoe UI",sans-serif}
   #stage{position:absolute;inset:0}canvas{display:block}
   nav{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:95vw}
@@ -13,14 +13,6 @@
   #palettes button{padding:7px 13px;font-size:13px;background:transparent;border:1px solid transparent}
   #palettes button[aria-pressed="true"],#palettes button[aria-expanded="true"]{background:#f6f3e9;border-color:#a5ad97;color:#344631;box-shadow:0 1px 5px #60734b18}
   #palettes[hidden]{display:none}
-  #lighting-comparison{position:absolute;top:22px;left:24px;max-width:calc(100vw - 48px);padding:9px 11px;border:1px solid #fff9;border-radius:14px;background:#fffb;box-shadow:0 3px 18px #49374612;color:#344334;font-size:13px}
-  #light-directions,#light-strength-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  #light-directions button{padding:6px 10px;font-size:13px;background:transparent;border-color:transparent}
-  #light-directions button[aria-pressed="true"]{background:#e8ecde;border-color:#a5ad97;color:#304731}
-  #light-strength-row{margin-top:7px;gap:9px}
-  #light-strength{width:clamp(90px,18vw,200px);accent-color:#56694a}
-  #light-strength-value{min-width:4ch;font-variant-numeric:tabular-nums}
-  body[data-look="grass350"] #lighting-comparison{top:74px}
   #scan-contact{background:#e8ecde;border-color:#a9b29d}
   #scan-contact:hover{background:#f1f4ea}
   #scan-dialog{width:min(25rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid #d5d8cb;border-radius:23px;background:#faf9f4;color:#263620;box-shadow:0 18px 65px #1623153d;padding:24px;text-align:center}
@@ -40,14 +32,13 @@
     body[data-look="grass350"] nav button{padding:9px 12px;font-size:13px}
     body[data-look="grass350"] #status{bottom:15px}
     body[data-look="grass350"] #palettes{top:12px;left:12px}
-    body[data-look="grass350"] #lighting-comparison{top:60px;left:12px;max-width:calc(100vw - 24px)}
   }
   #quality{position:absolute;top:72px;left:24px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px 8px;background:#fffE;border-radius:16px;box-shadow:0 3px 18px #49374612;max-width:calc(100vw - 48px)}
   #quality button{padding:7px 11px;font-size:12px;border:1px solid transparent;background:transparent}
   #quality button[aria-pressed="true"]{background:#e8ecde;border-color:#9cae8e;color:#304731}
   #quality small{font-size:11px;color:#505d4d;margin:0 4px}
 #forest-cover{position:absolute;inset:0;width:100%;height:100%;padding:6vh 4vw 11vh;object-fit:contain;pointer-events:none}#retry{color:inherit} @media(max-width:590px){#forest-cover{padding:5vh 1vw 13vh}}</style>
-<body data-look="grass350" data-front-trees="84" data-rear-trees="46"><main id="stage"></main><img id="forest-cover" src="front-10d710887b89.jpg" fetchpriority="high" alt="顾知微的森林名片，湖边小鹿和花朵组成的名字"><nav aria-label="名片视角和联系方式">
+<body data-look="grass350" data-front-trees="84" data-rear-trees="46"><main id="stage"></main><img id="forest-cover" src="front-287b818f65c2.jpg" fetchpriority="high" alt="顾知微的森林名片，湖边小鹿和花朵组成的名字"><nav aria-label="名片视角和联系方式">
   <button id="front" disabled>正面</button>
   <button id="back" disabled>背面</button>
   <button id="relief" disabled>花草</button>
@@ -59,11 +50,9 @@
 <aside id="palettes" aria-label="场景效果">
 
   <button id="palette-c" hidden aria-pressed="true" disabled>深翠林光</button>
-  <button id="lighting-toggle" aria-expanded="false" aria-controls="lighting-comparison" disabled>光照</button>
 
 <button id="wind-glow" aria-pressed="true" disabled>风过微光</button>
 </aside>
-<aside id="lighting-comparison" hidden aria-label="光照对比"><div id="light-directions" role="group" aria-label="主光方向"><button data-light-direction="top" aria-pressed="false" disabled>正上方直射</button><button data-light-direction="upper-left" aria-pressed="false" disabled>左上方</button><button data-light-direction="upper-right" aria-pressed="true" disabled>右上方</button><button data-light-direction="lower-left" aria-pressed="false" disabled>左下方</button><button data-light-direction="lower-right" aria-pressed="false" disabled>右下方</button></div><div id="light-strength-row"><label for="light-strength">主光强度</label><span>弱</span><input id="light-strength" type="range" min="25" max="175" step="5" value="100" disabled><span>强</span><output id="light-strength-value" for="light-strength">100%</output></div></aside>
 
 <div id="status" role="status">正在载入初春森林模型…</div>
 
@@ -83,7 +72,7 @@
 <script type="application/json" id="lake-field"></script>
 
 <script type="application/json" id="render-budget"></script>
-<script>document.getElementById("scan-phone").textContent="Guzhivi";const forestRelease={"parts":[{"name":"wood-52c2d87fb555.gz","start":0,"size":2097152,"packed":1628583,"hash":"af2f719ef0218853cfa07986e08673daebd892a74ca18bf9d9000557b8cf8fc2"},{"name":"wood-5608c5aea3e4.gz","start":2097152,"size":2097152,"packed":1686065,"hash":"86da91fc46a3e9e357422b0901c4e988e215f1634d0fc8361b1bdb6a84df4fdf"},{"name":"wood-7eee9bef98ec.gz","start":4194304,"size":2097152,"packed":1714264,"hash":"8e007d77ec32dc113f039b2575b542e4611b6b06d097a0711fd0a452e8adcd57"},{"name":"wood-c6fe597edd12.gz","start":6291456,"size":2097152,"packed":2041444,"hash":"214fea25bd5bf99d3f92cf8cf2421e4fd14ae8ed012ecc223f3b701ff98b3518"},{"name":"wood-3ca0c8ac6022.gz","start":8388608,"size":2097152,"packed":1728663,"hash":"7e046848191c8b7b521b55f4909331d95fdd384932a747b20e37c9258765e21f"},{"name":"wood-62bb8a2f903e.gz","start":10485760,"size":2097152,"packed":1601743,"hash":"90a074a1be7d8995fe60c2cfc2590153d410c74fecdd96d1d7094b3bdf85f591"},{"name":"wood-3d53a68f5faa.gz","start":12582912,"size":2097152,"packed":1797956,"hash":"58c4fc16c1486d5fadfd2766f3e772be23fcdaffd2096e6d655b120f2becc1d0"},{"name":"wood-ad277e1d9988.gz","start":14680064,"size":2097152,"packed":1408079,"hash":"8048805c263b44833ce8535ed782597de7b9c9e464ba2f96fbea058dfc4bd5e6"},{"name":"wood-04beaf98955a.gz","start":16777216,"size":2097152,"packed":1065726,"hash":"9c7c0940b9e72b13b26fd3e585c153deade8563bbd3bb1feee906f2b2f4c8fcd"},{"name":"wood-59fce0aa2906.gz","start":18874368,"size":2097152,"packed":2026102,"hash":"c111107eb92daf8bc18652dac74c39d6601acf8938a250ca6a86b53c3c7337b6"},{"name":"wood-f2e6148b8436.gz","start":20971520,"size":2097152,"packed":1773548,"hash":"ecd0c84e9ae1ab0b40282e70f6f581ea7cd47916e4a552a484bdc2543040c8b7"},{"name":"wood-c99329988e34.gz","start":23068672,"size":2097152,"packed":1902622,"hash":"ac369573fa5e500de866ec9739b00b530f7ab405db3940ead1f6502143bf5f49"},{"name":"wood-0e51b1c602a6.gz","start":25165824,"size":2097152,"packed":1145121,"hash":"841f58ebdd08373f28469808b8b2be468bb3b9a9f46092d62cb8323f2038dd8b"},{"name":"wood-b9b937924de5.gz","start":27262976,"size":2097152,"packed":1963906,"hash":"08a02585842561569a5b48ae8dc8af4dee0ebdcfdb248cd85d715a270e1e0ec3"},{"name":"wood-36e05f2ff513.gz","start":29360128,"size":2097152,"packed":1924126,"hash":"cf3a351b6430b71de826b4adb5e27cd5cfde6b92ad4e97b6862812e535352d49"},{"name":"wood-69a77b8651a7.gz","start":31457280,"size":2097152,"packed":1651485,"hash":"582966a67b4e2e780bc0fc381e52d4d4acf7b3f49d3dfc7bf4dde6f3ac91bfdb"},{"name":"wood-3a7638594771.gz","start":33554432,"size":2097152,"packed":983634,"hash":"cdcbb47705e7f13ed8e2ee8a881a143909d41f47ed1983d6c5f8a9e7559b1738"},{"name":"wood-f79f94e6b688.gz","start":35651584,"size":1663440,"packed":735801,"hash":"57988ca7e813a5a8343b84671f19f9f95f5329c73ce64fe2a802ccb8e9409c81"}],"size":37315024,"fieldFile":"planting-93c5382f6a9c.gz","engineFile":"forest-381038c39529.js","inflateFile":"inflate-209a4412eb48.mjs","front":"front-10d710887b89.jpg","back":"rear-e42b130f0861.jpg"};
+<script>document.getElementById("scan-phone").textContent="Guzhivi";const forestRelease={"overview":{"name":"overview-3b68914ccde7.gz","size":2479152,"hash":"9aaf34f7c25f600cc5af58868f765e5a10fdbbc0d379311be13b9d099422e2fd"},"parts":[{"name":"wood-52c2d87fb555.gz","start":0,"size":2097152,"packed":1628583,"hash":"af2f719ef0218853cfa07986e08673daebd892a74ca18bf9d9000557b8cf8fc2"},{"name":"wood-5608c5aea3e4.gz","start":2097152,"size":2097152,"packed":1686065,"hash":"86da91fc46a3e9e357422b0901c4e988e215f1634d0fc8361b1bdb6a84df4fdf"},{"name":"wood-7eee9bef98ec.gz","start":4194304,"size":2097152,"packed":1714264,"hash":"8e007d77ec32dc113f039b2575b542e4611b6b06d097a0711fd0a452e8adcd57"},{"name":"wood-c6fe597edd12.gz","start":6291456,"size":2097152,"packed":2041444,"hash":"214fea25bd5bf99d3f92cf8cf2421e4fd14ae8ed012ecc223f3b701ff98b3518"},{"name":"wood-3ca0c8ac6022.gz","start":8388608,"size":2097152,"packed":1728663,"hash":"7e046848191c8b7b521b55f4909331d95fdd384932a747b20e37c9258765e21f"},{"name":"wood-62bb8a2f903e.gz","start":10485760,"size":2097152,"packed":1601743,"hash":"90a074a1be7d8995fe60c2cfc2590153d410c74fecdd96d1d7094b3bdf85f591"},{"name":"wood-3d53a68f5faa.gz","start":12582912,"size":2097152,"packed":1797956,"hash":"58c4fc16c1486d5fadfd2766f3e772be23fcdaffd2096e6d655b120f2becc1d0"},{"name":"wood-ad277e1d9988.gz","start":14680064,"size":2097152,"packed":1408079,"hash":"8048805c263b44833ce8535ed782597de7b9c9e464ba2f96fbea058dfc4bd5e6"},{"name":"wood-04beaf98955a.gz","start":16777216,"size":2097152,"packed":1065726,"hash":"9c7c0940b9e72b13b26fd3e585c153deade8563bbd3bb1feee906f2b2f4c8fcd"},{"name":"wood-59fce0aa2906.gz","start":18874368,"size":2097152,"packed":2026102,"hash":"c111107eb92daf8bc18652dac74c39d6601acf8938a250ca6a86b53c3c7337b6"},{"name":"wood-f2e6148b8436.gz","start":20971520,"size":2097152,"packed":1773548,"hash":"ecd0c84e9ae1ab0b40282e70f6f581ea7cd47916e4a552a484bdc2543040c8b7"},{"name":"wood-c99329988e34.gz","start":23068672,"size":2097152,"packed":1902622,"hash":"ac369573fa5e500de866ec9739b00b530f7ab405db3940ead1f6502143bf5f49"},{"name":"wood-0e51b1c602a6.gz","start":25165824,"size":2097152,"packed":1145121,"hash":"841f58ebdd08373f28469808b8b2be468bb3b9a9f46092d62cb8323f2038dd8b"},{"name":"wood-b9b937924de5.gz","start":27262976,"size":2097152,"packed":1963906,"hash":"08a02585842561569a5b48ae8dc8af4dee0ebdcfdb248cd85d715a270e1e0ec3"},{"name":"wood-36e05f2ff513.gz","start":29360128,"size":2097152,"packed":1924126,"hash":"cf3a351b6430b71de826b4adb5e27cd5cfde6b92ad4e97b6862812e535352d49"},{"name":"wood-69a77b8651a7.gz","start":31457280,"size":2097152,"packed":1651485,"hash":"582966a67b4e2e780bc0fc381e52d4d4acf7b3f49d3dfc7bf4dde6f3ac91bfdb"},{"name":"wood-3a7638594771.gz","start":33554432,"size":2097152,"packed":983634,"hash":"cdcbb47705e7f13ed8e2ee8a881a143909d41f47ed1983d6c5f8a9e7559b1738"},{"name":"wood-f79f94e6b688.gz","start":35651584,"size":1663440,"packed":735801,"hash":"57988ca7e813a5a8343b84671f19f9f95f5329c73ce64fe2a802ccb8e9409c81"}],"size":37315024,"fieldFile":"planting-93c5382f6a9c.gz","engineFile":"forest-384a382c769b.js","inflateFile":"inflate-209a4412eb48.mjs"};
 const statusLine=document.getElementById('status');
 const cover=document.getElementById('forest-cover');
 const contactButton=document.getElementById('scan-contact');
@@ -93,6 +82,11 @@ let stopped=false, firstFrame=false, startTimer;
 contactButton.addEventListener('click',()=>dialog.showModal());
 dialog.addEventListener('close',()=>contactButton.focus());
 cover.decode().then(()=>performance.mark('forest-cover-ready')).catch(()=>{});
+window.addEventListener('forest-overview',()=>{
+  cover.hidden=true;
+  performance.mark('forest-first-3d');
+  statusLine.textContent='可拖动、翻面 · 正在载入细节…';
+},{once:true});
 
 function stopWithRetry(message){
   stopped=true;
@@ -191,29 +185,55 @@ async function loadForest(){
   window.forestContext=context;
   window.forestRecovery=recovery;
   canvas.addEventListener('webglcontextlost',recoverGraphics,{once:true});
-  const config=forestRelease, model=new Uint8Array(config.size);
-  let cursor=0,received=0;
-  const total=config.parts.reduce((sum,p)=>sum+p.packed,0);
-  async function worker(){
-    while(!stopped&&cursor<config.parts.length){
-      const part=config.parts[cursor++];
-      model.set(await unpack(part.name,part),part.start);
-      received+=part.packed;
-      if(!stopped)statusLine.textContent='载入完整 3D 森林 · '+Math.round(received/total*100)+'%';
-    }
-  }
-  const fields=unpack(config.fieldFile).then(bytes=>{
-    for(const [id,value] of Object.entries(JSON.parse(new TextDecoder().decode(bytes)))){
-      document.getElementById(id).textContent=value;
-    }
-  });
+  const config=forestRelease;
   const preload=document.createElement('link');
   preload.rel='preload';preload.as='script';preload.href=config.engineFile;
   document.head.append(preload);
-  await Promise.all([fields,...Array.from({length:4},worker)]);
-  if(stopped)return;
-  window.forestModel=model.buffer;
-  statusLine.textContent='正在绘制完整 3D 森林…';
+  async function loadDetails(){
+    const model=new Uint8Array(config.size);
+    let cursor=0,received=0;
+    const total=config.parts.reduce((sum,p)=>sum+p.packed,0);
+    async function worker(){
+      while(!stopped&&cursor<config.parts.length){
+        const part=config.parts[cursor++];
+        model.set(await unpack(part.name,part),part.start);
+        received+=part.packed;
+        if(!stopped)statusLine.textContent='载入森林细节 · '+Math.round(received/total*100)+'%';
+      }
+    }
+    const fields=unpack(config.fieldFile).then(bytes=>{
+      for(const [id,value] of Object.entries(JSON.parse(new TextDecoder().decode(bytes)))){
+        document.getElementById(id).textContent=value;
+      }
+    });
+    const results=await Promise.allSettled([fields,...Array.from({length:4},worker)]);
+    const failure=results.find(r=>r.status==='rejected');
+    if(failure)throw failure.reason;
+    if(stopped)return;
+    window.forestModel=model.buffer;
+    statusLine.textContent='正在绘制完整 3D 森林…';
+  }
+  async function finishDownload(){
+    while(!stopped){
+      try{await loadDetails();break}
+      catch(error){
+        console.warn('Detail download interrupted',error);
+        const retry=document.createElement('button');
+        retry.textContent='继续下载细节';
+        statusLine.replaceChildren(retry);
+        await new Promise(resolve=>retry.addEventListener('click',resolve,{once:true}));
+      }
+    }
+    startTimer=setTimeout(checkStartup,90000);
+  }
+  try{
+    const first=await unpack(config.overview.name,config.overview);
+    window.forestOverview=first.buffer;
+    window.loadForestDetails=finishDownload;
+  }catch(error){
+    console.warn('Overview unavailable; loading full scene',error);
+    await finishDownload();
+  }
   const engine=document.createElement('script');
   engine.src=config.engineFile;
   engine.onerror=()=>{if(!stopped)stopWithRetry('互动程序下载中断，已下载的模型可以继续使用')};
@@ -222,7 +242,6 @@ async function loadForest(){
     if(document.hidden)startTimer=setTimeout(checkStartup,30000);
     else recoverGraphics();
   }
-  startTimer=setTimeout(checkStartup,90000);
   document.body.append(engine);
 }
 loadForest().catch(error=>{
