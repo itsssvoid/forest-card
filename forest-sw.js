@@ -1,6 +1,6 @@
 // The model already has a separate cache of verified, content-addressed
 // pieces. Only keep the small files needed to open the viewer here.
-const files=[{"path":"./","hash":"0dGkFmT5sjkHLRBNwb/IJofLOih+kzFjBIV+YTmHTuM="},{"path":"forest-e6411ca5a47a.js","hash":"5kEcpaR6ep5+qL5PCgerd1HGTDEMv7yzeWe6odJIemg="},{"path":"contact-aaac80383c8f.png","hash":"qqyAODyPOElZXzhqI3Dol8vvD92dI+JPGrxR1y9IJ7o="},{"path":"inflate-209a4412eb48.mjs","hash":"IJpEEutIzmCe20ORmSp5L/zDmD0w7n4rC4moxHDzzYo="},{"path":"front-287b818f65c2.jpg","hash":"KHuBj2XC6r4q/6PmWiawe9H4NgPe2CvgrwmICe/V4/I="}];
+const files=[{"path":"./","hash":"sb4lt60tjh1YMibgj7tGX6M13HQWNiQzwD4pZC0gMyg="},{"path":"forest-e6411ca5a47a.js","hash":"5kEcpaR6ep5+qL5PCgerd1HGTDEMv7yzeWe6odJIemg="},{"path":"contact-aaac80383c8f.png","hash":"qqyAODyPOElZXzhqI3Dol8vvD92dI+JPGrxR1y9IJ7o="},{"path":"inflate-209a4412eb48.mjs","hash":"IJpEEutIzmCe20ORmSp5L/zDmD0w7n4rC4moxHDzzYo="},{"path":"front-287b818f65c2.jpg","hash":"KHuBj2XC6r4q/6PmWiawe9H4NgPe2CvgrwmICe/V4/I="}];
 const cachePrefix='forest-card-shell-';
 const cacheName=cachePrefix+files[0].hash;
 const entry=new URL('./',self.location).href;
