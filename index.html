@@ -171,13 +171,14 @@ async function inflate(bytes){
 const publicCard=location.origin==='https://itsssvoid.github.io' && location.pathname.startsWith('/forest-card/');
 const useMirror=publicCard && crypto.subtle && forestRelease.assetRevision;
 let preferMirror=false;
+let comparingRoutes=false;
 async function openAsset(key,part,attempt,offset){
   const urls=[key];
   if(useMirror){
-    urls.push('https://cdn.jsdelivr.net/gh/itsssvoid/forest-card@'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
+    urls.push('https://raw.githubusercontent.com/itsssvoid/forest-card/'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
     if(preferMirror)urls.reverse();
     if(attempt===1)urls.reverse();
-    if(attempt===2)urls.unshift('https://raw.githubusercontent.com/itsssvoid/forest-card/'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
+    if(attempt===2)urls.unshift('https://cdn.jsdelivr.net/gh/itsssvoid/forest-card@'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
   }
   const headers=offset?{Range:'bytes='+offset+'-'}:{};
   const priority=part===forestRelease.overview?'high':part.group==='core'?'low':'auto';
@@ -194,29 +195,30 @@ async function openAsset(key,part,attempt,offset){
   }
   const primary=new AbortController();
   const first=request(urls[0],primary);
-  if(urls.length===1||attempt)return first;
-  // Give the current route a head start. Only race a second connection when
-  // headers stall. Cancel the loser before consuming the winning body.
+  if(urls.length===1||attempt||comparingRoutes)return first;
+  // Probe with just one asset, even when several downloads stall together.
+  comparingRoutes=true;
   const alternate=new AbortController();
   let timer;
   const fallback=new Promise((resolve,reject)=>{
     const start=()=>request(urls[1],alternate).then(resolve,reject);
-    timer=setTimeout(()=>{timer=null;start()},1800);
+    timer=setTimeout(()=>{timer=null;start()},part.group==='core'?3500:1600);
     first.catch(()=>{if(timer){clearTimeout(timer);timer=null;start()}});
   });
   try{
     const winner=await Promise.any([first,fallback]);
     (winner.controller===primary?alternate:primary).abort();
+    winner.changeRoute=winner.controller===alternate;
     return winner;
-  }finally{clearTimeout(timer);timer=null}
+  }finally{clearTimeout(timer);timer=null;comparingRoutes=false}
 }
 async function download(key,part,attempt,partial){
-  const {response,controller,url}=await openAsset(key,part,attempt,partial.size);
+  const {response,controller,url,changeRoute}=await openAsset(key,part,attempt,partial.size);
   if(response.status===200){
     partial.pieces=[];
     partial.size=0;
   }
-  if(!response.body)return {bytes:new Uint8Array(await response.arrayBuffer()),url};
+  if(!response.body)return {bytes:new Uint8Array(await response.arrayBuffer()),url,changeRoute};
   const reader=response.body.getReader();
   let timer;
   try{
@@ -232,7 +234,7 @@ async function download(key,part,attempt,partial){
   const bytes=new Uint8Array(partial.size);
   let offset=0;
   for(const piece of partial.pieces){bytes.set(piece,offset);offset+=piece.byteLength}
-  return {bytes,url};
+  return {bytes,url,changeRoute};
 }
 async function unpack(part){
   const cache=await cachePromise;
@@ -254,7 +256,7 @@ async function unpack(part){
         const sum=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
         if(Array.from(sum,x=>x.toString(16).padStart(2,'0')).join('')!==part.hash)throw Error('Model chunk mismatch');
       }
-      if(useMirror&&result.url)preferMirror=result.url.startsWith('https://cdn.jsdelivr.net/');
+      if(result.changeRoute)preferMirror=result.url!==key;
       if(cache&&!saved)void cache.put(key,new Response(result.bytes)).catch(()=>{});
       return bytes;
     }catch(err){
@@ -362,8 +364,8 @@ async function loadForest(){
       // Give the first visible face the bandwidth briefly, but a delayed
       // response on that face must not hold up the entire forest.
       const visible=Promise.all([worker(true),worker(true)]);
-      await Promise.race([visible,new Promise(resolve=>setTimeout(resolve,900))]);
-      await Promise.all([visible,...Array.from({length:4},()=>worker(false))]);
+      await Promise.race([visible,new Promise(resolve=>setTimeout(resolve,2800))]);
+      await Promise.all([visible,...Array.from({length:3},()=>worker(false))]);
       await priorityWorker;
       if(failure)throw failure;
     }finally{window.removeEventListener('forest-wanted-face',onTurn)}
@@ -397,14 +399,20 @@ async function loadForest(){
     }
     startTimer=setTimeout(checkStartup,90000);
   }
+  // On a slow route overlap the network wait for the lettering. When the
+  // overview arrives quickly the model still gets the first use of bandwidth.
+  function startName(){
+    if(namePart&&!earlyName)earlyName=unpack(namePart).catch(()=>null);
+  }
+  const nameDelay=setTimeout(startName,950);
   try{
     const first=await unpack(config.overview);
-    // Overlap the name with Three.js parsing and shader startup, after the
-    // first interactive model has finished transferring.
-    if(namePart)earlyName=unpack(namePart).catch(()=>null);
+    clearTimeout(nameDelay);
+    startName();
     window.forestOverview=first.buffer;
     window.loadForestDetails=finishDownload;
   }catch(error){
+    clearTimeout(nameDelay);
     console.warn('Overview unavailable; loading full scene',error);
     await finishDownload();
   }
