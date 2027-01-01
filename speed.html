@@ -17,7 +17,7 @@ const target=document.getElementById('timings'),note=document.getElementById('ro
 function showTimings(){
   let data={};try{data=JSON.parse(sessionStorage.getItem('forest-test'))||{}}catch{}
   target.replaceChildren();
-  for(const [key,label] of Object.entries({'forest-first-3d':'可拖动、翻面','forest-front-detail':'正面花瓣清晰','forest-back-detail':'背面花字清晰','forest-assets-ready':'全部资源就绪','forest-interactive':'完整森林可用'})){
+  for(const [key,label] of Object.entries({'forest-cover-ready':'首张画面就绪','forest-first-3d':'可拖动、翻面','forest-name-detail':'姓名花字清晰','forest-front-detail':'正面花瓣清晰','forest-back-detail':'背面花字清晰','forest-assets-ready':'全部资源就绪','forest-interactive':'完整森林可用'})){
     const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=data[key]?(data[key]/1000).toFixed(1)+' 秒':'—';target.append(dt,dd);
   }
 }
