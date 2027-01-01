@@ -172,24 +172,18 @@ const publicCard=location.origin==='https://itsssvoid.github.io' && location.pat
 const useMirror=publicCard && crypto.subtle && forestRelease.assetRevision;
 let preferMirror=false;
 let comparingRoutes=false;
-let avoidPrimaryUntil=0,avoidMirrorUntil=0;
-async function openAsset(key,part,attempt,offset,mirrorLane){
+async function openAsset(key,part,attempt,offset){
   const urls=[key];
   if(useMirror){
     urls.push('https://raw.githubusercontent.com/itsssvoid/forest-card/'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
-    const now=performance.now();
-    const primaryBlocked=now<avoidPrimaryUntil,mirrorBlocked=now<avoidMirrorUntil;
-    const mirrorFirst=primaryBlocked===mirrorBlocked?(mirrorLane??preferMirror):primaryBlocked;
-    if(mirrorFirst)urls.reverse();
-    if(attempt===1&&primaryBlocked===mirrorBlocked)urls.reverse();
+    if(preferMirror)urls.reverse();
+    if(attempt===1)urls.reverse();
     if(attempt===2)urls.unshift('https://cdn.jsdelivr.net/gh/itsssvoid/forest-card@'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
-    if(attempt===3)urls[0]=key;
   }
   const headers=offset?{Range:'bytes='+offset+'-'}:{};
   const priority=part===forestRelease.overview?'high':part.group==='core'?'low':'auto';
-  let settled=false;
   async function request(url,controller){
-    const timeout=setTimeout(()=>controller.abort(),useMirror&&!attempt?9000:16000);
+    const timeout=setTimeout(()=>controller.abort(),16000);
     try{
       const response=await fetch(url,{headers,signal:controller.signal,priority,referrerPolicy:'no-referrer',cache:measuring||attempt?'no-store':'default'});
       if(response.status!==200&&!(offset&&response.status===206)){
@@ -197,12 +191,6 @@ async function openAsset(key,part,attempt,offset,mirrorLane){
         throw Error('HTTP '+response.status);
       }
       return {response,controller,url};
-    }catch(error){
-      if(useMirror&&!attempt&&!settled&&navigator.onLine){
-        if(url===key)avoidPrimaryUntil=performance.now()+30000;
-        else avoidMirrorUntil=performance.now()+30000;
-      }
-      throw error;
     }finally{clearTimeout(timeout)}
   }
   const primary=new AbortController();
@@ -219,14 +207,13 @@ async function openAsset(key,part,attempt,offset,mirrorLane){
   });
   try{
     const winner=await Promise.any([first,fallback]);
-    settled=true;
     (winner.controller===primary?alternate:primary).abort();
     winner.changeRoute=winner.controller===alternate;
     return winner;
   }finally{clearTimeout(timer);timer=null;comparingRoutes=false}
 }
-async function download(key,part,attempt,partial,mirrorLane){
-  const {response,controller,url,changeRoute}=await openAsset(key,part,attempt,partial.size,mirrorLane);
+async function download(key,part,attempt,partial){
+  const {response,controller,url,changeRoute}=await openAsset(key,part,attempt,partial.size);
   if(response.status===200){
     partial.pieces=[];
     partial.size=0;
@@ -249,7 +236,7 @@ async function download(key,part,attempt,partial,mirrorLane){
   for(const piece of partial.pieces){bytes.set(piece,offset);offset+=piece.byteLength}
   return {bytes,url,changeRoute};
 }
-async function unpack(part,mirrorLane){
+async function unpack(part){
   const cache=await cachePromise;
   const key=new URL(part.name,document.baseURI).href;
   let partial={size:0,pieces:[]};
@@ -260,7 +247,7 @@ async function unpack(part,mirrorLane){
         statusLine.textContent='网络已断开，恢复后继续载入完整森林…';
         await new Promise(resolve=>window.addEventListener('online',resolve,{once:true}));
       }
-      const result=saved?{bytes:new Uint8Array(await saved.arrayBuffer())}:await download(key,part,attempt,partial,mirrorLane);
+      const result=saved?{bytes:new Uint8Array(await saved.arrayBuffer())}:await download(key,part,attempt,partial);
       // A completed but corrupt response must be replaced in full.
       partial={size:0,pieces:[]};
       const bytes=await inflate(result.bytes);
@@ -336,24 +323,24 @@ async function loadForest(){
     for(const [side,info] of Object.entries(config.faces)){
       if(!faceData.has(side))faceData.set(side,new Uint8Array(info.size));
     }
-    const remaining=config.parts.filter(p=>!loaded.has(p)).sort((a,b)=>b.packed-a.packed);
+    const remaining=config.parts.filter(p=>!loaded.has(p));
     let failure;
     function take(group){
       const i=remaining.findIndex(p=>p.group===group);
       return i<0?undefined:remaining.splice(i,1)[0];
     }
-    async function worker(onlySide,mirrorLane){
+    async function worker(onlySide){
       while(!stopped&&!failure&&remaining.length){
         const side=wantedFace();
         const visible=(side==='front'&&take('name'))||take(side);
-        const part=onlySide?visible:visible??remaining.shift();
+        const part=onlySide?visible:visible??take('core')??remaining.shift();
         if(!part)break;
         inFlight.add(part);
         try{
           const target=part.group==='core'?model:faceData.get(part.group);
           const early=part===namePart?await earlyName:null;
           if(part===namePart)earlyName=null;
-          target.set(early??await unpack(part,mirrorLane),part.start);
+          target.set(early??await unpack(part),part.start);
           loaded.add(part);received+=part.packed;
           if(part.group!=='core' && config.parts.every(p=>p.group!==part.group||loaded.has(p))){
             window.dispatchEvent(new CustomEvent('forest-face-data',{detail:{side:part.group,buffer:target.buffer}}));
@@ -378,9 +365,7 @@ async function loadForest(){
       // response on that face must not hold up the entire forest.
       const visible=Promise.all([worker(true),worker(true)]);
       await Promise.race([visible,new Promise(resolve=>setTimeout(resolve,2800))]);
-      // Lanes share one queue, so the faster origin naturally takes more work.
-      const routes=useMirror?[false,true,false,true]:[false,false,false];
-      await Promise.all([visible,...routes.map(mirror=>worker(false,mirror))]);
+      await Promise.all([visible,...Array.from({length:3},()=>worker(false))]);
       await priorityWorker;
       if(failure)throw failure;
     }finally{window.removeEventListener('forest-wanted-face',onTurn)}
