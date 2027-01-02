@@ -222,55 +222,68 @@ async function readOverview(encoded){
 }
 const publicCard=location.origin==='https://itsssvoid.github.io' && location.pathname.startsWith('/forest-card/');
 const useMirror=publicCard && crypto.subtle && forestRelease.assetRevision;
-let preferMirror=false;
+// Compare useful transfers, not just how quickly each server sends headers.
+// The first two different flower files double as probes, with no bulk test file.
+const routeRates=[0,0];
+function recordTransfer(result,packed){
+  if(!useMirror||result.route==null||!packed)return;
+  const n=result.route,rate=packed/Math.max(1,performance.now()-result.started);
+  routeRates[n]=routeRates[n] ? .55*rate+.45*routeRates[n] : rate;
+}
+function mirrorFirst(part){
+  if(part.group==='front'&&!routeRates[1])return true;
+  return routeRates[1]>routeRates[0]*1.15;
+}
 let comparingRoutes=false;
-async function openAsset(key,part,attempt,offset){
+async function openAsset(key,part,attempt,offset,lastRoute){
   const urls=[key];
   if(useMirror){
     urls.push('https://raw.githubusercontent.com/itsssvoid/forest-card/'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
-    if(preferMirror)urls.reverse();
-    if(attempt===1)urls.reverse();
+    const mirror=attempt===1?(lastRoute==null?!mirrorFirst(part):lastRoute===0):!attempt&&mirrorFirst(part);
+    if(mirror)urls.reverse();
     if(attempt===2)urls.unshift('https://cdn.jsdelivr.net/gh/itsssvoid/forest-card@'+forestRelease.assetRevision+'/'+encodeURIComponent(part.name));
   }
   const headers=offset?{Range:'bytes='+offset+'-'}:{};
   const priority=part===forestRelease.overview?'high':part.group==='core'?'low':'auto';
   async function request(url,controller){
     const timeout=setTimeout(()=>controller.abort(),16000);
+    const started=performance.now();
     try{
       const response=await fetch(url,{headers,signal:controller.signal,priority,referrerPolicy:'no-referrer',cache:measuring||attempt?'no-store':'default'});
       if(response.status!==200&&!(offset&&response.status===206)){
         controller.abort();
         throw Error('HTTP '+response.status);
       }
-      return {response,controller,url};
+      return {response,controller,url,started,route:url===key?0:url.startsWith('https://raw.githubusercontent.com/')?1:null};
     }finally{clearTimeout(timeout)}
   }
   const primary=new AbortController();
   const first=request(urls[0],primary);
-  if(urls.length===1||attempt||comparingRoutes)return first;
+  const splitProbe=part.group==='front'&&urls[0]!==key;
+  if(urls.length===1||attempt||(!splitProbe&&comparingRoutes))return first;
   // Probe with just one asset, even when several downloads stall together.
-  comparingRoutes=true;
+  if(!splitProbe)comparingRoutes=true;
   const alternate=new AbortController();
   let timer;
   const fallback=new Promise((resolve,reject)=>{
     const start=()=>request(urls[1],alternate).then(resolve,reject);
-    timer=setTimeout(()=>{timer=null;start()},part.group==='core'?3500:1600);
+    timer=setTimeout(()=>{timer=null;start()},part.group==='core'?2200:1600);
     first.catch(()=>{if(timer){clearTimeout(timer);timer=null;start()}});
   });
   try{
     const winner=await Promise.any([first,fallback]);
     (winner.controller===primary?alternate:primary).abort();
-    winner.changeRoute=winner.controller===alternate;
     return winner;
-  }finally{clearTimeout(timer);timer=null;comparingRoutes=false}
+  }finally{clearTimeout(timer);timer=null;if(!splitProbe)comparingRoutes=false}
 }
 async function download(key,part,attempt,partial){
-  const {response,controller,url,changeRoute}=await openAsset(key,part,attempt,partial.size);
+  const {response,controller,route,started}=await openAsset(key,part,attempt,partial.size,partial.lastRoute);
+  partial.lastRoute=route;
   if(response.status===200){
     partial.pieces=[];
     partial.size=0;
   }
-  if(!response.body)return {bytes:new Uint8Array(await response.arrayBuffer()),url,changeRoute};
+  if(!response.body)return {bytes:new Uint8Array(await response.arrayBuffer()),route,started};
   const reader=response.body.getReader();
   let timer;
   try{
@@ -281,12 +294,22 @@ async function download(key,part,attempt,partial){
       if(done)break;
       partial.pieces.push(value);
       partial.size+=value.byteLength;
+      // Only resume very slow, early transfers when another route has
+      // already delivered a verified file much faster. Never loop on retries.
+      if(useMirror&&!attempt&&route!==null&&partial.size<part.packed*.20){
+        const elapsed=performance.now()-started;
+        if(elapsed>4000&&routeRates[1-route]>3*partial.size/elapsed){
+          routeRates[route]=partial.size/elapsed;
+          controller.abort();
+          throw Error('Resume on faster route');
+        }
+      }
     }
   }finally{clearTimeout(timer)}
   const bytes=new Uint8Array(partial.size);
   let offset=0;
   for(const piece of partial.pieces){bytes.set(piece,offset);offset+=piece.byteLength}
-  return {bytes,url,changeRoute};
+  return {bytes,route,started};
 }
 async function unpack(part){
   const cache=await cachePromise;
@@ -303,17 +326,17 @@ async function unpack(part){
       }
       const result=saved?{bytes:new Uint8Array(await saved.arrayBuffer())}:await download(key,part,attempt,partial);
       // A completed but corrupt response must be replaced in full.
-      partial={size:0,pieces:[]};
+      partial={size:0,pieces:[],lastRoute:result.route};
       const bytes=await inflate(result.bytes);
       await verifyBytes(bytes,part);
       if(saved)resourceHits++;
-      if(result.changeRoute)preferMirror=result.url!==key;
+      if(!saved&&!attempt)recordTransfer(result,part.packed);
       if(cache&&!saved)void cache.put(key,new Response(result.bytes)).catch(()=>{});
       return bytes;
     }catch(err){
       if(saved)await cache.delete(key).catch(()=>{});
       if(attempt===3)throw err;
-      if(attempt>=1||!part.packed||partial.size>=part.packed)partial={size:0,pieces:[]};
+      if(attempt>=1||!part.packed||partial.size>=part.packed)partial={size:0,pieces:[],lastRoute:partial.lastRoute};
       if(!saved)await new Promise(resolve=>setTimeout(resolve,300*2**attempt));
     }
   }

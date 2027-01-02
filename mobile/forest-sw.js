@@ -1,6 +1,6 @@
 // The model already has a separate cache of verified, content-addressed
 // pieces. Keep the single-response viewer and its browser fallbacks here.
-const files=[{"path":"./","hash":"offAYDSuOBF61EkwhQJ6chJfFrs0LODogcveZ08TwnQ="},{"path":"inflate-209a4412eb48.mjs","hash":"IJpEEutIzmCe20ORmSp5L/zDmD0w7n4rC4moxHDzzYo="},{"path":"front-287b818f65c2.jpg","hash":"KHuBj2XC6r4q/6PmWiawe9H4NgPe2CvgrwmICe/V4/I="}];
+const files=[{"path":"./","hash":"DTPW6WIadIYkqbiZw4hr0CnS+ORILHkOxWu7uoL45Xs="},{"path":"inflate-209a4412eb48.mjs","hash":"IJpEEutIzmCe20ORmSp5L/zDmD0w7n4rC4moxHDzzYo="},{"path":"front-287b818f65c2.jpg","hash":"KHuBj2XC6r4q/6PmWiawe9H4NgPe2CvgrwmICe/V4/I="}];
 // Root desktop pages have their own worker and caches. Never sweep them.
 const cachePrefix='forest-phone-shell-';
 const cacheName=cachePrefix+files[0].hash;
