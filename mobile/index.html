@@ -225,10 +225,12 @@ const useMirror=publicCard && crypto.subtle && forestRelease.assetRevision;
 // Compare useful transfers, not just how quickly each server sends headers.
 // The first two different flower files double as probes, with no bulk test file.
 const routeRates=[0,0];
+const routeUpdated=[-Infinity,-Infinity];
 function recordTransfer(result,packed){
   if(!useMirror||result.route==null||!packed)return;
-  const n=result.route,rate=packed/Math.max(1,performance.now()-result.started);
-  routeRates[n]=routeRates[n] ? .55*rate+.45*routeRates[n] : rate;
+  const now=performance.now(),n=result.route,rate=packed/Math.max(1,now-result.started);
+  routeRates[n]=now-routeUpdated[n]<12000 ? .55*rate+.45*routeRates[n] : rate;
+  routeUpdated[n]=now;
 }
 function mirrorFirst(part){
   if(part.group==='front'&&!routeRates[1])return true;
@@ -246,7 +248,7 @@ async function openAsset(key,part,attempt,offset,lastRoute){
   const headers=offset?{Range:'bytes='+offset+'-'}:{};
   const priority=part===forestRelease.overview?'high':part.group==='core'?'low':'auto';
   async function request(url,controller){
-    const timeout=setTimeout(()=>controller.abort(),16000);
+    const timeout=setTimeout(()=>controller.abort(),useMirror&&attempt===0?9000:16000);
     const started=performance.now();
     try{
       const response=await fetch(url,{headers,signal:controller.signal,priority,referrerPolicy:'no-referrer',cache:measuring||attempt?'no-store':'default'});
@@ -267,7 +269,7 @@ async function openAsset(key,part,attempt,offset,lastRoute){
   let timer;
   const fallback=new Promise((resolve,reject)=>{
     const start=()=>request(urls[1],alternate).then(resolve,reject);
-    timer=setTimeout(()=>{timer=null;start()},part.group==='core'?2200:1600);
+    timer=setTimeout(()=>{timer=null;start()},part.group==='core'?3500:1900);
     first.catch(()=>{if(timer){clearTimeout(timer);timer=null;start()}});
   });
   try{
@@ -285,6 +287,7 @@ async function download(key,part,attempt,partial){
   }
   if(!response.body)return {bytes:new Uint8Array(await response.arrayBuffer()),route,started};
   const reader=response.body.getReader();
+  let firstByteAt=0;
   let timer;
   try{
     while(true){
@@ -296,10 +299,13 @@ async function download(key,part,attempt,partial){
       partial.size+=value.byteLength;
       // Only resume very slow, early transfers when another route has
       // already delivered a verified file much faster. Never loop on retries.
-      if(useMirror&&!attempt&&route!==null&&partial.size<part.packed*.20){
-        const elapsed=performance.now()-started;
-        if(elapsed>4000&&routeRates[1-route]>3*partial.size/elapsed){
+      if(useMirror&&!attempt&&route!==null&&partial.size<part.packed*.15){
+        const now=performance.now();
+        if(partial.pieces.length===1)firstByteAt=now;
+        const elapsed=now-firstByteAt;
+        if(elapsed>5500&&now-routeUpdated[1-route]<10000&&routeRates[1-route]>4*partial.size/elapsed){
           routeRates[route]=partial.size/elapsed;
+          routeUpdated[route]=now;
           controller.abort();
           throw Error('Resume on faster route');
         }
