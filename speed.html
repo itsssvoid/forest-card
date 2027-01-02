@@ -8,20 +8,29 @@ section{background:#fffafc;margin:16px 0;padding:18px 20px;border-radius:16px}
 a,button{font:inherit;color:#213c2c}button,.action{display:inline-block;border-radius:22px;background:#e5eddf;border:1px solid #9eb09a;text-decoration:none;padding:7px 16px;cursor:pointer}
 dl{display:grid;grid-template-columns:1fr auto;margin:6px 0 14px;gap:4px}dd{margin:0;font-variant-numeric:tabular-nums}p{margin:8px 0 12px}
 </style><main><h1>森林名片 · 手机测速</h1>
-<section><h2>这台手机的载入时间</h2><p>点开名片后，先看正面，再翻到背面。等完整森林出现，点右上角「查看测速结果」。测试会重新下载模型。</p>
-<dl id="timings"></dl><a class="action" href="./?measure=1">测试名片载入</a></section>
+<section><h2 id="title">最近一次打开名片</h2><p id="summary" role="status"></p>
+<dl id="timings"></dl><p>时间从打开网页算起。记录只保留在这个浏览器里，查看记录无需重新下载森林。</p>
+<a class="action" href="./">打开森林名片</a></section>
+<section><h2>重新测速</h2><p>这项测试会重新下载约 23 MB。等完整森林出现，点右上角「查看测速结果」。</p><a class="action" href="./?measure=1">重新下载并测速</a></section>
 <section><h2>比较下载线路</h2><p>用两条线路各下载两次相同的森林模型，合计约 1.8 MB。请在同一网络下完成。</p><button id="run">比较两条线路</button><div id="route" role="status" aria-live="polite"></div></section>
-<a href="./">打开森林名片</a></main>
+</main>
 <script>
 const target=document.getElementById('timings'),note=document.getElementById('route'),run=document.getElementById('run');
 function showTimings(){
-  let data={};try{data=JSON.parse(sessionStorage.getItem('forest-test'))||{}}catch{}
+  const test=new URL(location.href).searchParams.has('test');
+  let data={};try{data=JSON.parse(test?sessionStorage.getItem('forest-test'):localStorage.getItem('forest-card-last'))||{}}catch{}
   target.replaceChildren();
-  for(const [key,label] of Object.entries({'forest-cover-ready':'首张画面就绪','forest-first-3d':'可拖动、翻面','forest-name-detail':'姓名花字清晰','forest-front-detail':'正面花瓣清晰','forest-back-detail':'背面花字清晰','forest-assets-ready':'全部资源就绪','forest-interactive':'完整森林可用'})){
-    const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=data[key]?(data[key]/1000).toFixed(1)+' 秒':'—';target.append(dt,dd);
+  document.getElementById('title').textContent=test?'重新测速结果':'最近一次打开名片';
+  const summary=document.getElementById('summary');
+  if(!data.opened){summary.textContent='还没有记录。请先用这个浏览器打开名片，之后再回到这里。';return}
+  summary.textContent=new Date(data.opened).toLocaleString('zh-CN')+' · '+(data['forest-interactive']?'完整载入':'载入尚未完成')+(data.cached?' · 已复用 '+data.cached+' 个文件':'');
+  for(const [key,label] of Object.entries({response:'收到网页响应','forest-cover-ready':'首张画面就绪',entry:'首页下载完成','forest-first-3d':'可拖动、翻面','forest-name-detail':'姓名花字清晰','forest-front-detail':'正面花瓣清晰','forest-back-detail':'背面花字清晰','forest-assets-ready':'全部资源就绪','forest-interactive':'完整森林可用'})){
+    if(key==='forest-back-detail'&&!data[key])continue;
+    const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=data[key]?(data[key]<50?'不足 0.1 秒':(data[key]/1000).toFixed(1)+' 秒'):'—';target.append(dt,dd);
   }
 }
 showTimings();window.addEventListener('pageshow',showTimings);
+window.addEventListener('storage',e=>{if(e.key==='forest-card-last')showTimings()});
 const sample={"name":"overview-4d9c68313e2d.gz","hashes":["4d9c68313e2d90af718fbfa439c3003ad4feea357a34dca18a0d873f8585a909","f41d5410c4b75e0597fb89d095400ed2fe9ad645f6bc62804111cff696d7fe4f"]};
 const urls={'现有线路':'./'+sample.name,'候选 CDN':'https://cdn.jsdelivr.net/gh/itsssvoid/forest-card@146c39a57ec50a7cde9a796f653450edf9597478/'+sample.name};
 async function measure(url){
